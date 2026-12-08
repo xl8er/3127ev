@@ -7,97 +7,174 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f6f6fa;--card:#fff;--tx:#222;--mut:#666;--bd:#cfcfe0;--hd:#b9b4dc;--pt:#4a43a8;--pt-tx:#fff;--dg:#b3261e;
+:root{--bg:#f3f3f9;--card:#fff;--tx:#1d1d28;--mut:#626277;--bd:#d6d6e4;--hd:#b9b4dc;--pt:#4a43a8;--pt-tx:#fff;--pt-soft:#ecebf8;--dg:#b3261e;--ok:#1b7a3a;--ok-soft:#e4f5e9;--bad-soft:#fdeceb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171d;--card:#22222b;--tx:#ececf3;--mut:#a0a0b4;--bd:#3a3a4a;--hd:#3b3763;--pt:#8e86e6;--pt-tx:#111;--dg:#ff8a80}}
-:root[data-theme="dark"]{--bg:#17171d;--card:#22222b;--tx:#ececf3;--mut:#a0a0b4;--bd:#3a3a4a;--hd:#3b3763;--pt:#8e86e6;--pt-tx:#111;--dg:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151b;--card:#22222b;--tx:#efeff6;--mut:#a6a6bb;--bd:#3a3a4a;--hd:#3b3763;--pt:#9a93ee;--pt-tx:#12121a;--pt-soft:#2c2a48;--dg:#ff8a80;--ok:#7bd99a;--ok-soft:#1d3326;--bad-soft:#3a2321}}
+:root[data-theme="dark"]{--bg:#15151b;--card:#22222b;--tx:#efeff6;--mut:#a6a6bb;--bd:#3a3a4a;--hd:#3b3763;--pt:#9a93ee;--pt-tx:#12121a;--pt-soft:#2c2a48;--dg:#ff8a80;--ok:#7bd99a;--ok-soft:#1d3326;--bad-soft:#3a2321}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px}
-main{max-width:960px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:0 0 2px}
-.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.full{grid-column:1/-1}
-.span2{grid-column:span 2}
-label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
-input{width:100%;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
-.wd{font-weight:600;color:var(--pt)}
-button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
-button.p{background:var(--pt);color:var(--pt-tx);border-color:var(--pt);font-weight:600}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 0 10px}
+.top h1{font-size:22px;margin:0}
+.sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.adm{font-size:13px;padding:8px 12px;border-radius:20px;color:var(--mut);background:transparent}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--pt-soft);padding:5px;border-radius:14px;margin-bottom:12px}
+.tab{border:0;background:transparent;font-size:16px;font-weight:700;padding:13px 6px;border-radius:10px;color:var(--mut)}
+.tab.on{background:var(--card);color:var(--pt);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+body[data-view="admin"] .tabs{display:none}
+.mbar{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}
+.mbar input{width:auto;min-width:150px;text-align:center;font-weight:700}
+.mbar button{padding:10px 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-size:17px;font-weight:700}
+.card>.sec:nth-child(2){margin-top:8px}
+.sec .n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--pt);color:var(--pt-tx);font-size:14px}
+.f{margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--tx);margin-bottom:5px}
+label i{color:var(--dg);font-style:normal;margin-left:2px}
+label small,.f small{font-weight:400;color:var(--mut);font-size:13px}
+input,textarea{width:100%;min-height:50px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--pt);box-shadow:0 0 0 3px var(--pt-soft)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:flex;gap:10px;align-items:center}
+.wdb{flex:none;min-width:70px;text-align:center;font-weight:700;color:var(--pt);background:var(--pt-soft);border-radius:12px;padding:12px 10px}
+.timebox{display:flex;align-items:flex-end;gap:8px}
+.timebox>div{flex:1}
+.timebox>span{padding-bottom:14px;color:var(--mut)}
+.hint{font-size:14px;margin-top:6px;padding:9px 12px;border-radius:10px;background:var(--pt-soft);color:var(--tx)}
+.hint.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.hint.bad{background:var(--bad-soft);color:var(--dg);font-weight:600}
+.need{font-size:14px;margin:14px 0 8px;padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--dg)}
+.need.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+button{font:inherit;padding:11px 16px;border-radius:12px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--pt);color:var(--pt-tx);border-color:var(--pt);font-weight:700}
+button.big{width:100%;min-height:56px;font-size:18px;border-radius:14px}
+button.ghost{background:transparent;color:var(--mut)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sum{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--pt-soft);color:var(--pt);font-weight:700;border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.editbar button{padding:6px 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 8px;text-align:center}
+.tile b{display:block;font-size:22px;color:var(--pt)}
+.tile span{font-size:13px;color:var(--mut)}
+.rc{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:10px}
+.rc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rc-h b{font-size:17px}
+.rc-h span{color:var(--mut);font-size:14px}
+.rc-d{font-size:17px;font-weight:700;margin:6px 0 2px;color:var(--pt)}
+.rc-w{font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pills span{background:var(--pt-soft);border-radius:20px;padding:3px 10px;font-size:13px}
+.rc-n{font-size:14px;color:var(--mut)}
+.rc-b{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.rc-b button{padding:8px 14px;font-size:14px}
+.rc-b .del{color:var(--dg)}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 .sum b{color:var(--pt)}
-.sc{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
-th{background:var(--hd);padding:7px 6px;border:1px solid var(--bd);white-space:nowrap}
-td{padding:7px 6px;border:1px solid var(--bd);text-align:center}
-td.l{text-align:left}
-.x{color:var(--dg);padding:3px 8px;font-size:12px}
-.msg{font-size:13px;color:var(--pt);min-height:18px}
-@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
-.ph{border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:12px}
+.msg{font-size:14px;color:var(--pt);min-height:18px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 20px;border-radius:26px;max-width:92%;font-size:15px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;text-align:center}
+.toast.on{opacity:1}
+h2.t{font-size:16px;margin:18px 0 6px}
+.ph{border:1px solid var(--bd);border-radius:12px;padding:8px;font-size:13px}
+.ph label{font-size:13px}
 .ph .th{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);margin:6px 0;text-align:center}
-.ph img{max-width:100%;max-height:120px;border-radius:4px}
-.ph input[type=file]{font-size:12px;width:100%;margin-bottom:4px}
+.ph img{max-width:100%;max-height:120px;border-radius:6px}
+.ph input[type=file]{font-size:12px;width:100%;margin-bottom:4px;min-height:0;padding:6px;border-radius:8px}
+.ph button{padding:6px 10px;font-size:13px;color:var(--dg)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tb2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
-textarea{width:100%;min-height:64px;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;resize:vertical}
-h2.t{font-size:15px;margin:14px 0 6px}
+.tb2{display:grid;grid-template-columns:1.7fr 1fr 1fr 1.1fr;gap:6px;margin-bottom:6px}
+.tb2 label{font-size:12px;margin:0;color:var(--mut)}
+.tb2 input{min-height:42px;padding:6px 6px;font-size:13px;border-radius:8px;min-width:0}
 @media(max-width:640px){.g4{grid-template-columns:repeat(2,1fr)}}
-#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
-#login .box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:22px;width:100%;max-width:340px}
-#login h1{margin-bottom:6px}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#login .box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;width:100%;max-width:340px}
+#login h1{margin:0 0 6px;font-size:22px}
 </style>
 </head>
 <body>
+<div class="wrap">
+<header class="top">
+  <div><h1>🚗 차량운행일지</h1><p class="sub">레이 EV · 47 어 3127</p></div>
+  <button class="adm" id="adm">🔒 담당자 메뉴</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-v="write">✏️ 운행 기록하기</button>
+  <button class="tab" data-v="list">📋 기록 보기</button>
+</nav>
+<div class="mbar" id="mbar" style="display:none">
+  <button id="mprev" aria-label="이전 달">◀</button>
+  <input type="month" id="mon" aria-label="조회 월">
+  <button id="mnext" aria-label="다음 달">▶</button>
+</div>
+
 <main>
-<h1>차량운행일지</h1>
-<p class="sub">레이 EV · 47 어 3127 · 흑석종합사회복지관</p>
+<section class="view" id="vWrite">
+  <div class="card">
+    <div class="editbar" id="editbar" style="display:none"><span>✏️ 기록을 수정하는 중입니다</span><button id="cx">수정 취소</button></div>
 
-<section class="card">
-  <div class="grid">
-    <div><label for="date">일자</label><input type="date" id="date"></div>
-    <div><label>요일</label><div class="wd" id="wd" style="padding:9px 0">-</div></div>
-    <div class="span2"><label>운행시간</label><div class="row" style="flex-wrap:nowrap"><input type="time" id="t1" aria-label="출발 시간"><span>~</span><input type="time" id="t2" aria-label="도착 시간"></div></div>
-    <div><label for="total">총거리 (km)</label><input type="number" id="total" min="0" step="1" inputmode="numeric"></div>
-    <div><label for="dist">운행거리 (km, 자동계산)</label><input type="number" id="dist" min="0" step="1" inputmode="numeric"></div>
-    <div><label for="driver">운전자</label><input id="driver" list="drivers"><datalist id="drivers"></datalist></div>
-    <div><label for="ppl">인원 (명)</label><input type="number" id="ppl" min="0" inputmode="numeric"></div>
-    <div class="span2"><label for="dest">행선지</label><input id="dest"></div>
-    <div class="span2"><label for="work">운행내용</label><input id="work"></div>
-    <div class="full"><label for="note">비고 (선택)</label><input id="note"></div>
-    <div class="full row"><button class="p" id="add" disabled>저장</button><button id="clr">입력 지우기</button><button id="cx" style="display:none">수정 취소</button><span class="msg" id="msg"></span></div>
+    <div class="sec"><span class="n">1</span>언제 운행했나요?</div>
+    <div class="f"><label for="date">운행 날짜<i>*</i></label>
+      <div class="row2"><input type="date" id="date"><span class="wdb" id="wd">-</span></div></div>
+    <div class="f"><label>운행 시간<i>*</i></label>
+      <div class="timebox">
+        <div><small>출발</small><input type="time" id="t1" aria-label="출발 시간"></div>
+        <span>→</span>
+        <div><small>도착</small><input type="time" id="t2" aria-label="도착 시간"></div>
+      </div></div>
+
+    <div class="sec"><span class="n">2</span>누가 탔나요?</div>
+    <div class="two">
+      <div class="f"><label for="driver">운전자<i>*</i></label><input id="driver" list="drivers" autocomplete="off" placeholder="이름"><datalist id="drivers"></datalist></div>
+      <div class="f"><label for="ppl">탑승 인원 (명)<i>*</i></label><input type="number" id="ppl" min="0" inputmode="numeric" placeholder="예: 2"></div>
+    </div>
+
+    <div class="sec"><span class="n">3</span>계기판 거리를 적어 주세요</div>
+    <div class="f"><label for="total">계기판 총 주행거리 (km)<i>*</i> <small>운행을 마친 뒤 계기판 숫자</small></label>
+      <input type="number" id="total" min="0" step="1" inputmode="numeric" placeholder="예: 12345">
+      <div class="hint" id="prevHint">직전 기록을 불러오는 중...</div></div>
+    <div class="f"><label for="dist">이번 운행거리 (km)<i>*</i> <small>자동 계산 · 필요하면 직접 수정</small></label>
+      <input type="number" id="dist" min="0" step="1" inputmode="numeric" placeholder="자동으로 채워져요"></div>
+
+    <div class="sec"><span class="n">4</span>어디로, 무슨 일로 가셨나요?</div>
+    <div class="f"><label for="dest">행선지<i>*</i></label><input id="dest" placeholder="예: 흑석동 주민센터"></div>
+    <div class="f"><label for="work">운행 내용<i>*</i></label><input id="work" placeholder="예: 서류 전달, 물품 수령"></div>
+    <div class="f"><label for="note">비고 <small>(없으면 비워 두세요)</small></label><input id="note"></div>
+
+    <div class="need" id="need"></div>
+    <button class="p big" id="add" disabled>저장하기</button>
+    <button class="ghost" id="clr" style="width:100%;margin-top:8px">입력 지우기</button>
   </div>
 </section>
 
-<section class="card">
-  <div class="row" style="margin-bottom:10px">
-    <label for="mon" style="margin:0">조회 월</label><input type="month" id="mon" style="width:auto">
-    <button class="p" id="pdf">PDF로 출력</button>
-  </div>
-  <div class="sum" id="sum"></div>
+<section class="view" id="vList" style="display:none">
+  <div class="stats" id="sum"></div>
+  <div id="list"></div>
 </section>
 
-<section class="card sc">
-  <table>
-    <thead><tr><th>연번</th><th>일자(요일)</th><th>운행시간</th><th>운행거리</th><th>총거리</th><th>행선지</th><th>운전자</th><th>운행내용</th><th>인원</th><th>비고</th><th></th></tr></thead>
-    <tbody id="tb"></tbody>
-  </table>
-</section>
-<section class="card" id="stCard">
-  <h2 class="t" style="margin-top:0">월간 차량 현황 <span style="font-size:12px;font-weight:400;color:var(--mut)">조회 월 <span id="stMon"></span> 기준 · PDF 마지막 장에 출력됩니다</span></h2>
-  <div class="sum" id="stSum" style="margin-bottom:10px"></div>
-  <div class="msg" id="stState"></div>
-  <div class="g4" id="photos"></div>
-  <h2 class="t">차량 외관 특이사항</h2><textarea id="issue"></textarea>
-  <h2 class="t">차량 충전 내역</h2><div id="chRows"></div>
-  <h2 class="t">차량 관리 사항</h2><div id="mtRows"></div>
-  <h2 class="t">비고</h2><textarea id="snote"></textarea>
+<section class="view" id="vAdmin" style="display:none">
+  <button class="ghost" id="back" style="margin-bottom:10px">← 돌아가기</button>
+  <div class="card">
+    <h2 style="margin:0 0 6px;font-size:18px">🔒 담당자 메뉴</h2>
+    <p class="sub" style="margin-bottom:12px">위에서 월을 고르면 그 달의 운행일지와 월간 차량 현황이 한 개의 PDF로 만들어집니다. 결재용으로 출력해 주세요.</p>
+    <button class="p big" id="pdf">📄 이 달 PDF 출력하기</button>
+  </div>
+  <section class="card" id="stCard">
+    <h2 class="t" style="margin-top:0">월간 차량 현황 <span style="font-size:13px;font-weight:400;color:var(--mut)">· <span id="stMon"></span> 기준 · PDF 마지막 장에 들어갑니다</span></h2>
+    <div class="sum" id="stSum" style="margin-bottom:10px"></div>
+    <div class="msg" id="stState"></div>
+    <div class="g4" id="photos"></div>
+    <h2 class="t">차량 외관 특이사항</h2><textarea id="issue"></textarea>
+    <h2 class="t">차량 충전 내역</h2><div id="chRows"></div>
+    <h2 class="t">차량 관리 사항</h2><div id="mtRows"></div>
+    <h2 class="t">비고</h2><textarea id="snote"></textarea>
+  </section>
 </section>
 </main>
+</div>
+<div class="toast" id="msg" role="status" aria-live="polite"></div>
 <div id="login">
   <div class="box">
     <h1>차량운행일지</h1>
@@ -142,50 +219,86 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function tmh(e){return e.t1&&e.t2?esc(e.t1)+"<br>~ "+esc(e.t2):esc(tm(e))}
 function tm(e){return e.t1&&e.t2?e.t1+" ~ "+e.t2:(e.t1||e.t2||"")}
 function updWd(){$("wd").textContent=$("date").value?wd($("date").value)+"요일":"-"}
-function prevTotal(){
+function prevRec(){
   var cur=editId===null?null:data.filter(function(e){return e.id===editId})[0], p=null;
   data.forEach(function(e){
     if(cur&&(e.id===cur.id||e.date>cur.date||(e.date===cur.date&&e.id>cur.id)))return;
     if(!p||e.date>p.date||(e.date===p.date&&e.id>p.id))p=e;
   });
-  return p?p.total:null}
+  return p}
+function prevTotal(){var p=prevRec();return p?p.total:null}
+function hint(){
+  var p=prevRec(),t=parseInt($("total").value,10),h=$("prevHint");
+  if(!p){h.className="hint";h.textContent="첫 기록이에요. 이번 운행거리를 직접 입력해 주세요.";return}
+  var base="직전 기록: "+fmt(p.date)+" · 총거리 "+p.total+" km";
+  if(isNaN(t)){h.className="hint";h.textContent=base;return}
+  if(t>=p.total){h.className="hint ok";h.textContent=base+" → 이번 운행거리 "+(t-p.total)+" km"}
+  else{h.className="hint bad";h.textContent=base+" → 입력한 숫자가 더 작아요. 다시 확인해 주세요."}
+}
 function autoDist(){
-  var t=parseInt($("total").value,10), p=prevTotal();
-  if(isNaN(t)||p===null)return;
-  if(t>=p){$("dist").value=t-p;$("msg").textContent="직전 기록("+p+" km) 기준으로 운행거리를 계산했습니다."}
-  else{$("dist").value="";$("msg").textContent="총거리가 직전 기록("+p+" km)보다 작습니다. 확인해 주세요."}
+  var t=parseInt($("total").value,10),p=prevTotal();
+  if(!isNaN(t)&&p!==null)$("dist").value=t>=p?t-p:"";
+  hint();
 }
 function drivers(){
   var s={};data.forEach(function(e){if(e.driver)s[e.driver]=1});
   $("drivers").innerHTML=Object.keys(s).map(function(n){return'<option value="'+esc(n)+'">'}).join("");
 }
-function render(){
-  var m=$("mon").value, list=data.filter(function(e){return e.date.slice(0,7)===m})
+var VIEWS=["write","list","admin"];
+function show(v){
+  document.body.setAttribute("data-view",v);
+  VIEWS.forEach(function(n){$("v"+n.charAt(0).toUpperCase()+n.slice(1)).style.display=n===v?"":"none"});
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.classList.toggle("on",b.dataset.v===v)});
+  $("mbar").style.display=v==="write"?"none":"";
+  try{window.scrollTo(0,0)}catch(x){}
+}
+function monthRows(m){
+  return data.filter(function(e){return e.date.slice(0,7)===m})
     .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
-  var dsum=0,psum=0;
+}
+function render(){
+  var m=$("mon").value,list=monthRows(m),dsum=0,psum=0;
   list.forEach(function(e){dsum+=e.dist||0;psum+=e.ppl||0});
-  $("sum").innerHTML='<span>운행 <b>'+list.length+'</b>건</span><span>월간 탑승인원 <b>'+psum+'</b>명</span><span>월간 운행거리 <b>'+dsum+'</b> km</span><span>현재 누적 <b>'+lastTotal()+'</b> km</span>';
-  $("tb").innerHTML=list.length?list.map(function(e,i){
-    var del=pendingDel===e.id
-      ?'<button class="x" data-ok="'+e.id+'">삭제 확인</button> <button class="x" data-no="1" style="color:var(--mut)">취소</button>'
-      :'<button class="x" data-edit="'+e.id+'" style="color:var(--pt)">수정</button> <button class="x" data-del="'+e.id+'">삭제</button>';
-    return'<tr><td>'+(i+1)+'</td><td>'+fmt(e.date)+'</td><td>'+tmh(e)+'</td><td>'+esc(e.dist)+'</td><td>'+esc(e.total)+'</td><td class="l">'+esc(e.dest)+'</td><td>'+esc(e.driver)+'</td><td class="l">'+esc(e.work)+'</td><td>'+esc(e.ppl)+'</td><td class="l">'+esc(e.note)+'</td><td>'+del+'</td></tr>';
-  }).join(""):'<tr><td colspan="11" style="color:var(--mut)">이 달의 기록이 없습니다.</td></tr>';
-  drivers();renderStatus();
+  $("sum").innerHTML='<div class="tile"><b>'+list.length+'</b><span>운행 건수</span></div><div class="tile"><b>'+psum+'</b><span>탑승 인원(명)</span></div><div class="tile"><b>'+dsum+'</b><span>운행거리(km)</span></div>';
+  $("list").innerHTML=list.length?list.slice().reverse().map(function(e){
+    var btn=pendingDel===e.id
+      ?'<button class="del" data-ok="'+e.id+'">삭제 확인</button><button data-no="1">취소</button>'
+      :'<button data-edit="'+e.id+'">수정</button><button class="del" data-del="'+e.id+'">삭제</button>';
+    return'<div class="rc"><div class="rc-h"><b>'+fmt(e.date)+'</b><span>'+esc(tm(e))+'</span></div>'
+      +'<div class="rc-d">'+esc(e.dest)+'</div><div class="rc-w">'+esc(e.work)+'</div>'
+      +'<div class="pills"><span>운전자 '+esc(e.driver)+'</span><span>탑승 '+esc(e.ppl)+'명</span><span>운행 '+esc(e.dist)+' km</span><span>총 '+esc(e.total)+' km</span></div>'
+      +(e.note?'<div class="rc-n">비고: '+esc(e.note)+'</div>':'')
+      +'<div class="rc-b">'+btn+'</div></div>';
+  }).join(""):'<div class="empty">이 달의 기록이 없습니다.<br>“운행 기록하기”에서 첫 기록을 남겨 보세요.</div>';
+  drivers();hint();renderStatus();
 }
 function clearForm(){
   ["t1","t2","dist","total","dest","work","ppl","note"].forEach(function(i){$(i).value=""});
-  ready();
+  hint();ready();
+}
+function shiftMonth(d){
+  var v=$("mon").value||today().slice(0,7),dt=new Date(+v.slice(0,4),+v.slice(5,7)-1+d,1);
+  $("mon").value=dt.getFullYear()+"-"+("0"+(dt.getMonth()+1)).slice(-2);
+  $("mon").dispatchEvent(new Event("input"));
 }
 $("date").addEventListener("input",updWd);
 $("total").addEventListener("input",autoDist);
 $("mon").addEventListener("input",function(){render();loadMonth()});
+$("mprev").addEventListener("click",function(){shiftMonth(-1)});
+$("mnext").addEventListener("click",function(){shiftMonth(1)});
 $("clr").addEventListener("click",function(){clearForm();$("msg").textContent=""});
-var REQ=["date","t1","t2","total","dist","driver","ppl","dest","work"];
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.addEventListener("click",function(){show(b.dataset.v)})});
+$("adm").addEventListener("click",function(){show("admin");if(getCode())refresh().then(loadMonth).catch(function(){})});
+$("back").addEventListener("click",function(){show("write")});
+var REQ=["date","t1","t2","driver","ppl","total","dist","dest","work"];
+var LBL={date:"운행 날짜",t1:"출발 시간",t2:"도착 시간",driver:"운전자",ppl:"탑승 인원",total:"계기판 총거리",dist:"운행거리",dest:"행선지",work:"운행 내용"};
 function ready(){
-  $("add").disabled=!REQ.every(function(i){return String($(i).value).trim()!==""});
+  var miss=REQ.filter(function(i){return String($(i).value).trim()===""}).map(function(i){return LBL[i]});
+  $("add").disabled=miss.length>0;
+  $("need").textContent=miss.length?"아직 입력하지 않은 항목: "+miss.join(", "):"모두 입력했어요. 아래 저장하기를 눌러 주세요.";
+  $("need").className="need"+(miss.length?"":" ok");
 }
-function endEdit(){editId=null;$("add").textContent="저장";$("cx").style.display="none"}
+function endEdit(){editId=null;$("add").textContent="저장하기";$("editbar").style.display="none"}
 function startEdit(id){
   var e=data.filter(function(x){return x.id===id})[0];
   if(!e)return;
@@ -193,33 +306,35 @@ function startEdit(id){
   $("date").value=e.date;$("t1").value=e.t1||"";$("t2").value=e.t2||"";
   $("dist").value=e.dist;$("total").value=e.total;$("driver").value=e.driver||"";
   $("ppl").value=e.ppl;$("dest").value=e.dest||"";$("work").value=e.work||"";$("note").value=e.note||"";
-  $("add").textContent="수정 저장";$("cx").style.display="";
-  $("msg").textContent="기록을 수정하는 중입니다.";
-  updWd();ready();render();
-  try{window.scrollTo(0,0)}catch(x){}
+  $("add").textContent="수정 내용 저장하기";$("editbar").style.display="";
+  updWd();ready();render();show("write");
 }
 $("cx").addEventListener("click",function(){endEdit();clearForm();$("msg").textContent="수정을 취소했습니다."});
 document.querySelector(".card").addEventListener("input",ready);
 document.querySelector(".card").addEventListener("change",ready);
 $("add").addEventListener("click",function(){
   if($("add").disabled)return;
-  var d=$("date").value, was=editId!==null;
+  var d=$("date").value,was=editId!==null;
   var o={date:d,t1:$("t1").value,t2:$("t2").value,dist:parseInt($("dist").value,10)||0,total:parseInt($("total").value,10)||0,
     dest:$("dest").value.trim(),driver:$("driver").value.trim(),work:$("work").value.trim(),
     ppl:parseInt($("ppl").value,10)||0,note:$("note").value.trim()};
   o.id=was?editId:Date.now()*10+Math.floor(Math.random()*10);
-  $("add").disabled=true;$("msg").textContent="저장 중입니다...";
+  $("add").disabled=true;$("add").textContent="저장하는 중...";
   api("POST","/api/records",o).then(function(){
-    var keep=$("driver").value;endEdit();clearForm();$("driver").value=keep;
+    try{localStorage.setItem("vehicle-log-driver",o.driver)}catch(e){}
+    endEdit();clearForm();$("driver").value=o.driver;ready();
     $("mon").value=d.slice(0,7);
-    $("msg").textContent=was?"수정되었습니다.":"저장되었습니다.";
     return refresh();
-  }).then(loadMonth).catch(function(er){
+  }).then(function(){
+    show("list");$("msg").textContent=was?"✓ 수정되었습니다.":"✓ 저장되었습니다.";
+    return loadMonth();
+  }).catch(function(er){
+    $("add").textContent=was?"수정 내용 저장하기":"저장하기";
     if(!er||(er.code!==401&&er.code!==429&&er.code!==503))$("msg").textContent="저장하지 못했습니다"+(er&&er.code?" (오류 "+er.code+")":"")+". 잠시 뒤 다시 눌러 주세요.";
     ready();
   });
 });
-$("tb").addEventListener("click",function(ev){
+$("list").addEventListener("click",function(ev){
   var t=ev.target;
   if(t.dataset.del){pendingDel=+t.dataset.del;render()}
   else if(t.dataset.edit){startEdit(+t.dataset.edit)}
@@ -227,9 +342,14 @@ $("tb").addEventListener("click",function(ev){
   else if(t.dataset.ok){
     var id=+t.dataset.ok;pendingDel=null;
     if(editId===id){endEdit();clearForm()}
-    api("DELETE","/api/records?id="+id).then(refresh).catch(function(){$("msg").textContent="삭제하지 못했습니다. 다시 시도해 주세요."});
+    api("DELETE","/api/records?id="+id).then(function(){$("msg").textContent="삭제했습니다.";return refresh()}).catch(function(){$("msg").textContent="삭제하지 못했습니다. 다시 시도해 주세요."});
   }
 });
+(function(){var mt=null,m=$("msg");
+  new MutationObserver(function(){
+    if(m.textContent){m.classList.add("on");clearTimeout(mt);mt=setTimeout(function(){m.classList.remove("on")},4000)}else m.classList.remove("on");
+  }).observe(m,{childList:true,characterData:true,subtree:true});
+})();
 var W=1240,H=1754,X0=50,X1=1190,TW=1140,COLP=[20,68,66,52,63,58,58,108,37,46];
 function FONT(s,b){return (b?"bold ":"")+s+'px "Malgun Gothic","Noto Sans KR","Apple SD Gothic Neo",sans-serif'}
 function ln(c,a,b,x,y){c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
@@ -497,7 +617,8 @@ $("code").addEventListener("keydown",function(ev){if(ev.key==="Enter")doLogin()}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&getCode())refresh().catch(function(){})});
 $("total").addEventListener("focus",function(){if(getCode())refresh().catch(function(){})});
 $("date").value=today();$("mon").value=today().slice(0,7);
-updWd();render();ready();
+try{$("driver").value=localStorage.getItem("vehicle-log-driver")||""}catch(e){}
+show("write");updWd();render();ready();
 start();
 })();
 </script>
