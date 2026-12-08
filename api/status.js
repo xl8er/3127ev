@@ -53,6 +53,7 @@ module.exports = async (req, res) => {
 
     res.status(405).json({ error: "method not allowed" });
   } catch (e) {
+    console.error("["+req.method+" "+req.url+"]", e);
     res.status(500).json({ error: "server error" });
   }
 };
