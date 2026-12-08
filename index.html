@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>차량운행일지</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f6fa;--card:#fff;--tx:#222;--mut:#666;--bd:#cfcfe0;--hd:#b9b4dc;--pt:#4a43a8;--pt-tx:#fff;--dg:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171d;--card:#22222b;--tx:#ececf3;--mut:#a0a0b4;--bd:#3a3a4a;--hd:#3b3763;--pt:#8e86e6;--pt-tx:#111;--dg:#ff8a80}}
+:root[data-theme="dark"]{--bg:#17171d;--card:#22222b;--tx:#ececf3;--mut:#a0a0b4;--bd:#3a3a4a;--hd:#3b3763;--pt:#8e86e6;--pt-tx:#111;--dg:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px}
+main{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.full{grid-column:1/-1}
+.span2{grid-column:span 2}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input{width:100%;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+.wd{font-weight:600;color:var(--pt)}
+button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--pt);color:var(--pt-tx);border-color:var(--pt);font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sum{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.sum b{color:var(--pt)}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th{background:var(--hd);padding:7px 6px;border:1px solid var(--bd);white-space:nowrap}
+td{padding:7px 6px;border:1px solid var(--bd);text-align:center}
+td.l{text-align:left}
+.x{color:var(--dg);padding:3px 8px;font-size:12px}
+.msg{font-size:13px;color:var(--pt);min-height:18px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+.ph{border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:12px}
+.ph .th{min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);margin:6px 0;text-align:center}
+.ph img{max-width:100%;max-height:120px;border-radius:4px}
+.ph input[type=file]{font-size:12px;width:100%;margin-bottom:4px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tb2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+textarea{width:100%;min-height:64px;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit;resize:vertical}
+h2.t{font-size:15px;margin:14px 0 6px}
+@media(max-width:640px){.g4{grid-template-columns:repeat(2,1fr)}}
+#login{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+#login .box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:22px;width:100%;max-width:340px}
+#login h1{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>차량운행일지</h1>
+<p class="sub">레이 EV · 47 어 3127 · 흑석종합사회복지관</p>
+
+<section class="card">
+  <div class="grid">
+    <div><label for="date">일자</label><input type="date" id="date"></div>
+    <div><label>요일</label><div class="wd" id="wd" style="padding:9px 0">-</div></div>
+    <div class="span2"><label>운행시간</label><div class="row" style="flex-wrap:nowrap"><input type="time" id="t1" aria-label="출발 시간"><span>~</span><input type="time" id="t2" aria-label="도착 시간"></div></div>
+    <div><label for="total">총거리 (km)</label><input type="number" id="total" min="0" step="1" inputmode="numeric"></div>
+    <div><label for="dist">운행거리 (km, 자동계산)</label><input type="number" id="dist" min="0" step="1" inputmode="numeric"></div>
+    <div><label for="driver">운전자</label><input id="driver" list="drivers"><datalist id="drivers"></datalist></div>
+    <div><label for="ppl">인원 (명)</label><input type="number" id="ppl" min="0" inputmode="numeric"></div>
+    <div class="span2"><label for="dest">행선지</label><input id="dest"></div>
+    <div class="span2"><label for="work">운행내용</label><input id="work"></div>
+    <div class="full"><label for="note">비고 (선택)</label><input id="note"></div>
+    <div class="full row"><button class="p" id="add" disabled>저장</button><button id="clr">입력 지우기</button><button id="cx" style="display:none">수정 취소</button><span class="msg" id="msg"></span></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="row" style="margin-bottom:10px">
+    <label for="mon" style="margin:0">조회 월</label><input type="month" id="mon" style="width:auto">
+    <button class="p" id="pdf">PDF로 출력</button>
+  </div>
+  <div class="sum" id="sum"></div>
+</section>
+
+<section class="card sc">
+  <table>
+    <thead><tr><th>연번</th><th>일자(요일)</th><th>운행시간</th><th>운행거리</th><th>총거리</th><th>행선지</th><th>운전자</th><th>운행내용</th><th>인원</th><th>비고</th><th></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+</section>
+<section class="card" id="stCard">
+  <h2 class="t" style="margin-top:0">월간 차량 현황 <span style="font-size:12px;font-weight:400;color:var(--mut)">조회 월 <span id="stMon"></span> 기준 · PDF 마지막 장에 출력됩니다</span></h2>
+  <div class="sum" id="stSum" style="margin-bottom:10px"></div>
+  <div class="msg" id="stState"></div>
+  <div class="g4" id="photos"></div>
+  <h2 class="t">차량 외관 특이사항</h2><textarea id="issue"></textarea>
+  <h2 class="t">차량 충전 내역</h2><div id="chRows"></div>
+  <h2 class="t">차량 관리 사항</h2><div id="mtRows"></div>
+  <h2 class="t">비고</h2><textarea id="snote"></textarea>
+</section>
+</main>
+<div id="login">
+  <div class="box">
+    <h1>차량운행일지</h1>
+    <p class="sub">접속 코드를 입력해 주세요. 한 번 입력하면 이 휴대폰에 기억됩니다.</p>
+    <input type="password" id="code" autocomplete="current-password" aria-label="접속 코드" style="margin-bottom:10px">
+    <button class="p" id="lgBtn" style="width:100%">확인</button>
+    <p class="msg" id="lgMsg" style="margin-top:8px"></p>
+  </div>
+</div>
+<script>
+(function(){
+var CODE_KEY="vehicle-log-code", DAYS=["일","월","화","수","목","금","토"];
+var data=[], $=function(i){return document.getElementById(i)};
+var pendingDel=null, editId=null;
+
+var codeMem="";
+function getCode(){try{return localStorage.getItem(CODE_KEY)||codeMem}catch(e){return codeMem}}
+function showLogin(msg){$("login").style.display="flex";$("lgMsg").textContent=msg||"";setTimeout(function(){$("code").focus()},50)}
+function api(method,path,body){
+  return fetch(path,{method:method,headers:{"Content-Type":"application/json","x-access-code":getCode()},body:body?JSON.stringify(body):undefined}).then(function(r){
+    if(r.status===401){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeMem="";showLogin("접속 코드가 맞지 않습니다.");throw{code:401}}
+    if(r.status===429){showLogin("시도 횟수가 많습니다. 10분 뒤에 다시 시도해 주세요.");throw{code:429}}
+    if(r.status===503){showLogin("서버 설정이 끝나지 않았습니다. 관리자에게 문의해 주세요.");throw{code:503}}
+    if(!r.ok)throw{code:r.status};
+    return r.json();
+  });
+}
+function refresh(){return api("GET","/api/records").then(function(r){data=r.records||[];render()})}
+function loadMonth(){
+  var m=$("mon").value;if(!m)return Promise.resolve();
+  return api("GET","/api/status?month="+m).then(function(r){
+    st[m]=r.status||newSt();phc[m]=r.photos||{};
+    if($("mon").value===m)renderStatus();
+  }).catch(function(){});
+}
+function wd(d){if(!d)return"";var p=d.split("-");return DAYS[new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
+function fmt(d){var p=d.split("-");return p[1]+"/"+p[2]+"("+wd(d)+")"}
+function today(){var t=new Date();return t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2)}
+function lastTotal(){var m=0;data.forEach(function(e){if(e.total>m)m=e.total});return m}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function tmh(e){return e.t1&&e.t2?esc(e.t1)+"<br>~ "+esc(e.t2):esc(tm(e))}
+function tm(e){return e.t1&&e.t2?e.t1+" ~ "+e.t2:(e.t1||e.t2||"")}
+function updWd(){$("wd").textContent=$("date").value?wd($("date").value)+"요일":"-"}
+function prevTotal(){
+  var cur=editId===null?null:data.filter(function(e){return e.id===editId})[0], p=null;
+  data.forEach(function(e){
+    if(cur&&(e.id===cur.id||e.date>cur.date||(e.date===cur.date&&e.id>cur.id)))return;
+    if(!p||e.date>p.date||(e.date===p.date&&e.id>p.id))p=e;
+  });
+  return p?p.total:null}
+function autoDist(){
+  var t=parseInt($("total").value,10), p=prevTotal();
+  if(isNaN(t)||p===null)return;
+  if(t>=p){$("dist").value=t-p;$("msg").textContent="직전 기록("+p+" km) 기준으로 운행거리를 계산했습니다."}
+  else{$("dist").value="";$("msg").textContent="총거리가 직전 기록("+p+" km)보다 작습니다. 확인해 주세요."}
+}
+function drivers(){
+  var s={};data.forEach(function(e){if(e.driver)s[e.driver]=1});
+  $("drivers").innerHTML=Object.keys(s).map(function(n){return'<option value="'+esc(n)+'">'}).join("");
+}
+function render(){
+  var m=$("mon").value, list=data.filter(function(e){return e.date.slice(0,7)===m})
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
+  var dsum=0,psum=0;
+  list.forEach(function(e){dsum+=e.dist||0;psum+=e.ppl||0});
+  $("sum").innerHTML='<span>운행 <b>'+list.length+'</b>건</span><span>월간 탑승인원 <b>'+psum+'</b>명</span><span>월간 운행거리 <b>'+dsum+'</b> km</span><span>현재 누적 <b>'+lastTotal()+'</b> km</span>';
+  $("tb").innerHTML=list.length?list.map(function(e,i){
+    var del=pendingDel===e.id
+      ?'<button class="x" data-ok="'+e.id+'">삭제 확인</button> <button class="x" data-no="1" style="color:var(--mut)">취소</button>'
+      :'<button class="x" data-edit="'+e.id+'" style="color:var(--pt)">수정</button> <button class="x" data-del="'+e.id+'">삭제</button>';
+    return'<tr><td>'+(i+1)+'</td><td>'+fmt(e.date)+'</td><td>'+tmh(e)+'</td><td>'+esc(e.dist)+'</td><td>'+esc(e.total)+'</td><td class="l">'+esc(e.dest)+'</td><td>'+esc(e.driver)+'</td><td class="l">'+esc(e.work)+'</td><td>'+esc(e.ppl)+'</td><td class="l">'+esc(e.note)+'</td><td>'+del+'</td></tr>';
+  }).join(""):'<tr><td colspan="11" style="color:var(--mut)">이 달의 기록이 없습니다.</td></tr>';
+  drivers();renderStatus();
+}
+function clearForm(){
+  ["t1","t2","dist","total","dest","work","ppl","note"].forEach(function(i){$(i).value=""});
+  ready();
+}
+$("date").addEventListener("input",updWd);
+$("total").addEventListener("input",autoDist);
+$("mon").addEventListener("input",function(){render();loadMonth()});
+$("clr").addEventListener("click",function(){clearForm();$("msg").textContent=""});
+var REQ=["date","t1","t2","total","dist","driver","ppl","dest","work"];
+function ready(){
+  $("add").disabled=!REQ.every(function(i){return String($(i).value).trim()!==""});
+}
+function endEdit(){editId=null;$("add").textContent="저장";$("cx").style.display="none"}
+function startEdit(id){
+  var e=data.filter(function(x){return x.id===id})[0];
+  if(!e)return;
+  pendingDel=null;editId=id;
+  $("date").value=e.date;$("t1").value=e.t1||"";$("t2").value=e.t2||"";
+  $("dist").value=e.dist;$("total").value=e.total;$("driver").value=e.driver||"";
+  $("ppl").value=e.ppl;$("dest").value=e.dest||"";$("work").value=e.work||"";$("note").value=e.note||"";
+  $("add").textContent="수정 저장";$("cx").style.display="";
+  $("msg").textContent="기록을 수정하는 중입니다.";
+  updWd();ready();render();
+  try{window.scrollTo(0,0)}catch(x){}
+}
+$("cx").addEventListener("click",function(){endEdit();clearForm();$("msg").textContent="수정을 취소했습니다."});
+document.querySelector(".card").addEventListener("input",ready);
+document.querySelector(".card").addEventListener("change",ready);
+$("add").addEventListener("click",function(){
+  if($("add").disabled)return;
+  var d=$("date").value, was=editId!==null;
+  var o={date:d,t1:$("t1").value,t2:$("t2").value,dist:parseInt($("dist").value,10)||0,total:parseInt($("total").value,10)||0,
+    dest:$("dest").value.trim(),driver:$("driver").value.trim(),work:$("work").value.trim(),
+    ppl:parseInt($("ppl").value,10)||0,note:$("note").value.trim()};
+  o.id=was?editId:Date.now()*10+Math.floor(Math.random()*10);
+  $("add").disabled=true;$("msg").textContent="저장 중입니다...";
+  api("POST","/api/records",o).then(function(){
+    var keep=$("driver").value;endEdit();clearForm();$("driver").value=keep;
+    $("mon").value=d.slice(0,7);
+    $("msg").textContent=was?"수정되었습니다.":"저장되었습니다.";
+    return refresh();
+  }).then(loadMonth).catch(function(er){
+    if(!er||!er.code)$("msg").textContent="저장하지 못했습니다. 네트워크를 확인하고 다시 눌러 주세요.";
+    ready();
+  });
+});
+$("tb").addEventListener("click",function(ev){
+  var t=ev.target;
+  if(t.dataset.del){pendingDel=+t.dataset.del;render()}
+  else if(t.dataset.edit){startEdit(+t.dataset.edit)}
+  else if(t.dataset.no){pendingDel=null;render()}
+  else if(t.dataset.ok){
+    var id=+t.dataset.ok;pendingDel=null;
+    if(editId===id){endEdit();clearForm()}
+    api("DELETE","/api/records?id="+id).then(refresh).catch(function(){$("msg").textContent="삭제하지 못했습니다. 다시 시도해 주세요."});
+  }
+});
+var W=1240,H=1754,X0=50,X1=1190,TW=1140,COLP=[20,68,66,52,63,58,58,108,37,46];
+function FONT(s,b){return (b?"bold ":"")+s+'px "Malgun Gothic","Noto Sans KR","Apple SD Gothic Neo",sans-serif'}
+function ln(c,a,b,x,y){c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
+function wrapText(c,t,w){var L=[];String(t).split("\n").forEach(function(seg){var cur="";seg.split("").forEach(function(ch){if(cur&&c.measureText(cur+ch).width>w){L.push(cur);cur=ch}else cur+=ch});L.push(cur)});return L}
+function cellText(c,t,x,y,w,h,al,b){
+  t=String(t==null?"":t);if(!t)return;
+  var S=[26,22,19,16,13],s=13,L=[],i;
+  for(i=0;i<S.length;i++){s=S[i];c.font=FONT(s,b);L=wrapText(c,t,w-14);if(L.length*s*1.2<=h-8)break}
+  var lh=s*1.2,y0=y+h/2-(L.length-1)*lh/2;
+  c.textAlign=al==="left"?"left":"center";c.textBaseline="middle";
+  L.forEach(function(l,k){c.fillText(l,al==="left"?x+8:x+w/2,y0+k*lh)});
+}
+function drawPage(c,list,start,yr,mo){
+  var cw=COLP.map(function(p){return TW*p/576}),cx=[X0],i,r;
+  cw.forEach(function(w,k){cx.push(cx[k]+w)});
+  c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  c.strokeStyle="#000";c.fillStyle="#000";c.lineWidth=2;
+  c.textAlign="center";c.textBaseline="middle";
+  c.font=FONT(58);c.fillText("차량운행일지",330,105);
+  c.font=FONT(28,1);c.fillText(yr+" 년      "+mo+"월",330,165);
+  var bx=640,by=50,hh=40,sh=80,w1=50,cw2=(X1-bx-w1)/4,cy=by+(hh+sh)/2;
+  c.lineWidth=3;c.strokeRect(bx,by,X1-bx,hh+sh);c.lineWidth=2;
+  ln(c,bx+w1,by,bx+w1,by+hh+sh);ln(c,bx+w1,by+hh,X1,by+hh);
+  for(i=1;i<4;i++)ln(c,bx+w1+i*cw2,by,bx+w1+i*cw2,by+hh+sh);
+  c.font=FONT(26,1);
+  ["담 당","과 장","부 장","관 장"].forEach(function(t,k){c.fillText(t,bx+w1+k*cw2+cw2/2,by+hh/2)});
+  c.fillText("결",bx+w1/2,cy-20);c.fillText("재",bx+w1/2,cy+20);
+  c.font=FONT(18);c.textAlign="left";c.fillText("전결",bx+w1+2*cw2+8,by+hh+18);
+  ln(c,bx+w1+2*cw2,by+hh+sh,bx+w1+3*cw2,by+hh);
+  var ty=190,ha=44,hb=50,rh=70,ty2=ty+ha,ty3=ty2+hb;
+  c.fillStyle="#b9b4dc";c.fillRect(X0,ty,TW,ha);c.fillStyle="#e3e1f2";c.fillRect(X0,ty2,TW,hb);
+  c.fillStyle="#000";
+  [[0,3,"차종명"],[3,5,"레이 EV"],[5,7,"차량번호"],[7,10,"47 어 3127"]].forEach(function(s){
+    c.strokeRect(cx[s[0]],ty,cx[s[1]]-cx[s[0]],ha);cellText(c,s[2],cx[s[0]],ty,cx[s[1]]-cx[s[0]],ha,"center",1)});
+  ["연번","일자(요일)","운행시간","운행거리","총거리","행선지","운전자","운 행 내 용","인원","비고"].forEach(function(t,k){
+    c.strokeRect(cx[k],ty2,cw[k],hb);cellText(c,t,cx[k],ty2,cw[k],hb,"center",1)});
+  for(r=0;r<20;r++){
+    var e=list[r],y=ty3+r*rh,
+      v=e?[start+r+1,fmt(e.date),(e.t1&&e.t2?e.t1+"\n~ "+e.t2:tm(e)),e.dist,e.total,e.dest,e.driver,e.work,e.ppl,e.note]
+         :[start+r+1,"/  (  )",":  ~  :","","","","","","",""];
+    for(i=0;i<10;i++){
+      c.strokeRect(cx[i],y,cw[i],rh);
+      c.fillStyle=(!e&&(i===1||i===2))?"#777":"#000";
+      cellText(c,v[i],cx[i],y,cw[i],rh,(e&&(i===7||i===9))?"left":"center");
+    }
+  }
+  c.fillStyle="#000";c.lineWidth=4;c.strokeRect(X0,ty,TW,ha+hb+20*rh);
+  c.font=FONT(28,1);c.textAlign="right";c.textBaseline="middle";
+  c.fillText("흑석종합사회복지관",X1,ty3+20*rh+40);
+}
+function dataToBytes(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function buildPdf(jpgs){
+  var enc=new TextEncoder(),parts=[],offs=[],len=0,n=jpgs.length,kids=[],i;
+  function add(x){var b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length}
+  function obj(k,body){offs[k]=len;add(k+" 0 obj\n"+body+"\nendobj\n")}
+  for(i=0;i<n;i++)kids.push((3+3*i)+" 0 R");
+  add("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>");
+  for(i=0;i<n;i++){
+    var p=3+3*i,cn=p+1,im=p+2,cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(p,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+im+" 0 R >> >> /Contents "+cn+" 0 R >>");
+    obj(cn,"<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+    offs[im]=len;
+    add(im+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+W+" /Height "+H+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpgs[i].length+" >>\nstream\n");
+    add(jpgs[i]);add("\nendstream\nendobj\n");
+  }
+  var total=2+3*n,xr=len,s="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(i=1;i<=total;i++)s+=("0000000000"+offs[i]).slice(-10)+" 00000 n \n";
+  add(s+"trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"});
+}
+function makePdf(){
+  var mv=$("mon").value;
+  if(!mv){$("msg").textContent="조회 월을 선택해 주세요.";return}
+  var pending=PH.some(function(p){var r=photoFor(mv,p[0]);if(!r)return false;var im=getImg(r.src);return !(im.complete&&im.naturalWidth)});
+  if(pending){$("msg").textContent="사진을 불러오는 중입니다. 잠시 후 다시 눌러 주세요.";return}
+  var rows=data.filter(function(e){return e.date.slice(0,7)===mv})
+    .sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
+  var np=Math.max(1,Math.ceil(rows.length/20)),jp=[],cv=document.createElement("canvas"),p;
+  cv.width=W;cv.height=H;
+  var c=cv.getContext("2d");
+  for(p=0;p<np;p++){
+    drawPage(c,rows.slice(p*20,p*20+20),p*20,mv.slice(0,4),+mv.slice(5,7));
+    jp.push(dataToBytes(cv.toDataURL("image/jpeg",0.92)));
+  }
+  drawStatus(c,mv);
+  jp.push(dataToBytes(cv.toDataURL("image/jpeg",0.92)));
+  var blob=buildPdf(jp),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="차량운행일지_"+mv+".pdf";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove()},4000);
+  $("msg").textContent="PDF를 만들었습니다. 다운로드 폴더(또는 파일 앱)를 확인해 주세요.";
+}
+$("pdf").addEventListener("click",makePdf);
+var st={},phc={},imgCache={};
+var PH=[["front","정면"],["back","후면"],["left","좌측 (운전석측)"],["right","우측 (보조석쪽)"]];
+function newSt(){return{issue:"",note:"",charge:[{},{},{}],maint:[{},{},{}]}}
+function sg(m){return st[m]||newSt()}
+function sgw(m){if(!st[m])st[m]=newSt();return st[m]}
+function getImg(src){if(!src)return null;var o=imgCache[src];if(!o){o=new Image();o.src=src;imgCache[src]=o}return o}
+function photoFor(m,k){return (phc[m]||{})[k]||null}
+function agg(m){var a={mp:0,mk:0,tp:0,tk:0};data.forEach(function(e){var em=e.date.slice(0,7);if(em<=m){a.tp+=e.ppl||0;a.tk+=e.dist||0;if(em===m){a.mp+=e.ppl||0;a.mk+=e.dist||0}}});return a}
+function shrink(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var s=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",0.75))};
+    im.src=fr.result};
+  fr.readAsDataURL(file);
+}
+function buildRows(el,g,labels,fs){
+  var h='<div class="tb2">'+labels.map(function(l){return'<label>'+l+'</label>'}).join("")+'</div>';
+  for(var i=0;i<3;i++)h+='<div class="tb2">'+fs.map(function(f){return'<input type="'+(f==="d"?"date":"text")+'" data-g="'+g+'" data-i="'+i+'" data-f="'+f+'" aria-label="'+g+(i+1)+f+'">'}).join("")+'</div>';
+  el.innerHTML=h;
+}
+function buildStatusUi(){
+  $("photos").innerHTML=PH.map(function(p){return'<div class="ph"><label>'+p[1]+'</label><div class="th" id="th_'+p[0]+'"></div><input type="file" accept="image/*" id="f_'+p[0]+'"><button class="x" data-clr="'+p[0]+'">사진 지우기</button></div>'}).join("");
+  buildRows($("chRows"),"charge",["일자","금액","충전량","충전업체"],["d","a","q","v"]);
+  buildRows($("mtRows"),"maint",["일자","금액","내역","업체"],["d","a","c","v"]);
+}
+function renderSum(){
+  var m=$("mon").value,a=agg(m);
+  $("stSum").innerHTML='<span>월간 탑승인원 <b>'+a.mp+'</b>명</span><span>누적 탑승인원 <b>'+a.tp+'</b>명</span><span>월간 운행거리 <b>'+a.mk+'</b> km</span><span>누적 운행거리 <b>'+a.tk+'</b> km</span>';
+}
+function renderPhotos(){
+  var m=$("mon").value;
+  PH.forEach(function(p){
+    var th=$("th_"+p[0]),r=m?photoFor(m,p[0]):null;
+    th.textContent="";
+    if(r){var im=document.createElement("img");im.src=r.src;im.alt=p[1];th.appendChild(im);getImg(r.src);
+      if(r.from!==m){var n=document.createElement("div");n.textContent="("+r.from+" 사진 사용 중)";th.appendChild(n)}}
+    else th.textContent="사진 없음";
+  });
+}
+function renderFields(){
+  var m=$("mon").value,s=sg(m);
+  $("issue").value=s.issue||"";$("snote").value=s.note||"";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-g]"),function(el){
+    el.value=((s[el.dataset.g]||[])[+el.dataset.i]||{})[el.dataset.f]||"";
+  });
+  $("stMon").textContent=m||"";
+}
+function renderStatus(){renderSum();renderPhotos();renderFields()}
+function md(d){return d?d.slice(5,7)+"/"+d.slice(8,10):""}
+function boxText(c,t,x,y,w,h){
+  t=String(t||"");if(!t)return;
+  var S=[26,22,19,16],s=16,L=[],i;
+  for(i=0;i<S.length;i++){s=S[i];c.font=FONT(s);L=wrapText(c,t,w-28);if(L.length*s*1.35<=h-20)break}
+  c.textAlign="left";c.textBaseline="top";
+  L.forEach(function(l,k){c.fillText(l,x+14,y+12+k*s*1.35)});
+}
+function putImg(c,src,x,y,w,h){
+  var im=getImg(src);if(!im||!im.complete||!im.naturalWidth)return;
+  var pad=6,sc=Math.min((w-2*pad)/im.naturalWidth,(h-2*pad)/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+  c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+function drawApproval(c){
+  var bx=640,by=50,hh=40,sh=80,w1=50,cw2=(X1-bx-w1)/4,cy=by+(hh+sh)/2,i;
+  c.strokeStyle="#000";c.fillStyle="#000";c.lineWidth=3;c.strokeRect(bx,by,X1-bx,hh+sh);c.lineWidth=2;
+  ln(c,bx+w1,by,bx+w1,by+hh+sh);ln(c,bx+w1,by+hh,X1,by+hh);
+  for(i=1;i<4;i++)ln(c,bx+w1+i*cw2,by,bx+w1+i*cw2,by+hh+sh);
+  c.textAlign="center";c.textBaseline="middle";c.font=FONT(26,1);
+  ["담 당","과 장","부 장","관 장"].forEach(function(t,k){c.fillText(t,bx+w1+k*cw2+cw2/2,by+hh/2)});
+  c.fillText("결",bx+w1/2,cy-20);c.fillText("재",bx+w1/2,cy+20);
+  c.font=FONT(18);c.textAlign="left";c.fillText("전결",bx+w1+2*cw2+8,by+hh+18);
+  ln(c,bx+w1+2*cw2,by+hh+sh,bx+w1+3*cw2,by+hh);
+}
+function drawStatus(c,mv){
+  var mo=+mv.slice(5,7),a=agg(mv),s=sg(mv),i,LAV="#b9b4dc";
+  c.fillStyle="#fff";c.fillRect(0,0,W,H);
+  c.strokeStyle="#000";c.fillStyle="#000";c.lineWidth=3;c.strokeRect(X0,50,X1-X0,120);c.lineWidth=2;
+  c.textAlign="center";c.textBaseline="middle";c.font=FONT(60);c.fillText(mo+"월 차량 현황",345,110);
+  drawApproval(c);
+  var ty=185,cx=[50,299,620,871,1190],RH=64;
+  [["차종명","레이 EV","차량번호","47 어 3127"],["월간 탑승인원",a.mp+" 명","누적 탑승인원",a.tp+" 명"],["월간 운행거리",a.mk+" Km","누적 운행거리",a.tk+" Km"]].forEach(function(r,k){
+    var y=ty+k*RH;c.fillStyle=LAV;c.fillRect(X0,y,TW,RH);c.fillStyle="#000";
+    for(i=0;i<4;i++){c.strokeRect(cx[i],y,cx[i+1]-cx[i],RH);cellText(c,r[i],cx[i],y,cx[i+1]-cx[i],RH,"center",i%2===0)}
+  });
+  var LW=382,RX=X0+LW,RW=758,HH=44;
+  function hdr(y,l,r){
+    c.fillStyle=LAV;c.fillRect(X0,y,TW,HH);c.fillStyle="#000";
+    c.strokeRect(X0,y,LW,HH);c.strokeRect(RX,y,RW,HH);
+    cellText(c,l,X0,y,LW,HH,"center",1);cellText(c,r,RX,y,RW,HH,"center",1);
+  }
+  function photo(k,y,h){c.strokeRect(X0,y,LW,h);var r=photoFor(mv,k);if(r)putImg(c,r.src,X0,y,LW,h)}
+  function table(y,labels,fs,rows){
+    var wd=[135,160,289,174],xs=[RX],j,k;
+    wd.forEach(function(w,n){xs.push(xs[n]+w)});
+    c.fillStyle=LAV;c.fillRect(RX,y,RW,50);c.fillStyle="#000";
+    for(j=0;j<4;j++){c.strokeRect(xs[j],y,wd[j],50);cellText(c,labels[j],xs[j],y,wd[j],50,"center",1)}
+    for(k=0;k<3;k++){
+      var r=rows[k]||{};
+      for(j=0;j<4;j++){
+        c.strokeRect(xs[j],y+50+k*72,wd[j],72);
+        var v=r[fs[j]]||"";if(fs[j]==="d")v=md(v);
+        cellText(c,v,xs[j],y+50+k*72,wd[j],72,"center");
+      }
+    }
+  }
+  var y1=ty+3*RH;
+  hdr(y1,"정면","차량 외관 특이사항");
+  photo("front",y1+HH,300);c.strokeRect(RX,y1+HH,RW,300);boxText(c,s.issue,RX,y1+HH,RW,300);
+  var y2=y1+HH+300;
+  hdr(y2,"후면","차량 충전 내역");photo("back",y2+HH,266);
+  table(y2+HH,["일자","금액","충전량","충전업체"],["d","a","q","v"],s.charge);
+  var y3=y2+HH+266;
+  hdr(y3,"좌측 (운전석측)","차량 관리 사항");photo("left",y3+HH,266);
+  table(y3+HH,["일자","금액","내 역","업체"],["d","a","c","v"],s.maint);
+  var y4=y3+HH+266;
+  hdr(y4,"우측(보조석쪽)","비 고");photo("right",y4+HH,300);c.strokeRect(RX,y4+HH,RW,300);boxText(c,s.note,RX,y4+HH,RW,300);
+  c.fillStyle="#000";c.lineWidth=4;c.strokeRect(X0,ty,TW,y4+HH+300-ty);
+  c.font=FONT(28,1);c.textAlign="right";c.textBaseline="middle";
+  c.fillText("흑석종합사회복지관",X1,y4+HH+300+40);
+}
+buildStatusUi();
+var saveT=null;
+function saveStatus(m){
+  $("stState").textContent="입력 중...";clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    api("PUT","/api/status",{month:m,status:sg(m)}).then(function(){$("stState").textContent="저장되었습니다."})
+      .catch(function(){$("stState").textContent="저장하지 못했습니다. 네트워크를 확인해 주세요."});
+  },700);
+}
+$("stCard").addEventListener("input",function(ev){
+  var t=ev.target,m=$("mon").value;if(!m||t.type==="file")return;
+  var s=sgw(m);
+  if(t.id==="issue")s.issue=t.value;else if(t.id==="snote")s.note=t.value;
+  else if(t.dataset.g){var i=+t.dataset.i,r=s[t.dataset.g][i]||(s[t.dataset.g][i]={});r[t.dataset.f]=t.value}
+  saveStatus(m);
+});
+$("stCard").addEventListener("change",function(ev){
+  var t=ev.target,m=$("mon").value;
+  if(t.type!=="file"||!t.files||!t.files[0]||!m)return;
+  var k=t.id.slice(2);
+  $("stState").textContent="사진 저장 중...";
+  shrink(t.files[0],function(u){
+    api("PUT","/api/photo",{month:m,key:k,data:u}).then(loadMonth)
+      .then(function(){$("stState").textContent="사진이 저장되었습니다."})
+      .catch(function(){$("stState").textContent="사진을 저장하지 못했습니다."});
+  });
+  t.value="";
+});
+$("stCard").addEventListener("click",function(ev){
+  var k=ev.target.dataset&&ev.target.dataset.clr,m=$("mon").value;
+  if(!k||!m)return;
+  api("DELETE","/api/photo?month="+m+"&key="+k).then(loadMonth).catch(function(){$("stState").textContent="사진을 지우지 못했습니다."});
+});
+function start(){
+  if(!getCode()){showLogin("");return}
+  refresh().then(loadMonth).catch(function(){});
+}
+function doLogin(){
+  var c=$("code").value.trim();if(!c)return;
+  codeMem=c;try{localStorage.setItem(CODE_KEY,c)}catch(e){}
+  api("POST","/api/auth",{}).then(function(){
+    $("login").style.display="none";$("code").value="";
+    return refresh().then(loadMonth);
+  }).catch(function(){});
+}
+$("lgBtn").addEventListener("click",doLogin);
+$("code").addEventListener("keydown",function(ev){if(ev.key==="Enter")doLogin()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&getCode())refresh().catch(function(){})});
+$("total").addEventListener("focus",function(){if(getCode())refresh().catch(function(){})});
+$("date").value=today();$("mon").value=today().slice(0,7);
+updWd();render();ready();
+start();
+})();
+</script>
+</body>
+</html>

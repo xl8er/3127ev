@@ -1,0 +1,9 @@
+{
+  "name": "vehicle-log",
+  "version": "1.0.0",
+  "private": true,
+  "description": "흑석종합사회복지관 차량운행일지",
+  "dependencies": {
+    "@upstash/redis": "^1.34.3"
+  }
+}
