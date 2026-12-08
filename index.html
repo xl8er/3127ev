@@ -480,7 +480,9 @@ $("stCard").addEventListener("click",function(ev){
 });
 function start(){
   if(!getCode()){showLogin("");return}
-  refresh().then(loadMonth).catch(function(){});
+  refresh().then(loadMonth).catch(function(er){
+    if(er&&er.code&&er.code!==401&&er.code!==429&&er.code!==503)$("msg").textContent="서버에서 기록을 불러오지 못했습니다 (오류 "+er.code+"). 설정을 확인해 주세요.";
+  });
 }
 function doLogin(){
   var c=$("code").value.trim();if(!c)return;

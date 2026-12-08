@@ -1,7 +1,7 @@
 # 차량운행일지 (Vercel 배포용)
 
 여러 명이 각자 휴대폰으로 입력해도 **같은 기록을 공유**하도록 만든 버전입니다.
-기록과 사진은 Upstash Redis(Vercel 마켓플레이스)에 저장되고, 접속 코드를 아는 사람만 열 수 있습니다.
+기록과 사진은 Redis(Vercel 마켓플레이스)에 저장되고, 접속 코드를 아는 사람만 열 수 있습니다.
 
 ## 폴더 구성
 - `index.html` : 화면 전체(입력, 기록표, 월간 차량 현황, PDF 출력)
@@ -12,8 +12,8 @@
 1. 이 폴더 전체를 GitHub 저장소에 올립니다. (또는 컴퓨터에서 `npx vercel` 로 바로 배포)
 2. Vercel 대시보드 → **Add New → Project** → 방금 올린 저장소를 Import → Deploy
    (Framework Preset 은 `Other` 그대로 두면 됩니다)
-3. 배포된 프로젝트에서 **Storage 탭 → Marketplace → Upstash Redis(KV)** 를 만들고
-   이 프로젝트에 **Connect** 합니다. (무료 요금제로 충분합니다. 환경변수는 자동으로 생깁니다)
+3. 배포된 프로젝트에서 **Storage 탭 → Marketplace → Redis(또는 Upstash Redis)** 를 만들고
+   이 프로젝트에 **Connect** 합니다. (무료 요금제로 충분합니다. `REDIS_URL` 환경변수가 자동으로 생깁니다)
 4. **Settings → Environment Variables** 에 아래 값을 추가합니다.
    - 이름: `ACCESS_CODE`
    - 값: 직원들만 아는 접속 코드 (8자 이상 권장)
