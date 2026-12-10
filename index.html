@@ -19,6 +19,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","M
 .top h1{font-size:22px;margin:0}
 .sub{color:var(--mut);font-size:14px;margin:2px 0 0}
 .adm{font-size:13px;padding:8px 12px;border-radius:20px;color:var(--mut);background:transparent}
+.vbar{display:flex;align-items:center;gap:10px;background:var(--pt-soft);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+.vbar label{margin:0;white-space:nowrap;color:var(--pt)}
+.vbar select{flex:1;min-height:46px;padding:8px 10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-weight:700;min-width:0}
+body[data-view="admin"] .tabs{display:none}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--pt-soft);padding:5px;border-radius:14px;margin-bottom:12px}
 .tab{border:0;background:transparent;font-size:16px;font-weight:700;padding:13px 6px;border-radius:10px;color:var(--mut)}
 .tab.on{background:var(--card);color:var(--pt);box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -55,6 +59,8 @@ button.ghost{background:transparent;color:var(--mut)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .editbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--pt-soft);color:var(--pt);font-weight:700;border-radius:12px;padding:10px 12px;margin-bottom:6px}
 .editbar button{padding:6px 12px;font-size:14px}
+.after{background:var(--pt-soft);border-radius:12px;padding:12px;margin-top:12px}
+.after p{margin:0 0 10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 8px;text-align:center}
 .tile b{display:block;font-size:22px;color:var(--pt)}
@@ -97,9 +103,10 @@ h2.t{font-size:16px;margin:18px 0 6px}
 <body>
 <div class="wrap">
 <header class="top">
-  <div><h1>🚗 차량운행일지</h1><p class="sub">레이 EV · 47 어 3127</p></div>
+  <div><h1>🚗 차량운행일지</h1><p class="sub" id="vehSub"></p></div>
   <button class="adm" id="adm">🔒 담당자 메뉴</button>
 </header>
+<div class="vbar"><label for="veh">기록할 차량</label><select id="veh" aria-label="차량 선택"></select></div>
 <nav class="tabs" id="tabs">
   <button class="tab on" data-v="write">✏️ 운행 기록하기</button>
   <button class="tab" data-v="list">📋 기록 보기</button>
@@ -160,6 +167,10 @@ h2.t{font-size:16px;margin:18px 0 6px}
     <h2 style="margin:0 0 6px;font-size:18px">🔒 담당자 메뉴</h2>
     <p class="sub" style="margin-bottom:12px">위에서 월을 고르면 그 달의 운행일지와 월간 차량 현황이 한 개의 PDF로 만들어집니다. 결재용으로 출력해 주세요.</p>
     <button class="p big" id="pdf">📄 이 달 PDF 출력하기</button>
+    <div class="after" id="pdfAfter" style="display:none">
+      <p id="pdfAfterTxt"></p>
+      <div class="two"><button class="p" id="phDel">사진 지우기</button><button id="phKeep">남겨두기</button></div>
+    </div>
   </div>
   <section class="card" id="stCard">
     <h2 class="t" style="margin-top:0">월간 차량 현황 <span style="font-size:13px;font-weight:400;color:var(--mut)">· <span id="stMon"></span> 기준 · PDF 마지막 장에 들어갑니다</span></h2>
@@ -167,7 +178,7 @@ h2.t{font-size:16px;margin:18px 0 6px}
     <div class="msg" id="stState"></div>
     <div class="g4" id="photos"></div>
     <h2 class="t">차량 외관 특이사항</h2><textarea id="issue"></textarea>
-    <h2 class="t">차량 충전 내역</h2><div id="chRows"></div>
+    <h2 class="t" id="hCh">차량 충전 내역</h2><div id="chRows"></div>
     <h2 class="t">차량 관리 사항</h2><div id="mtRows"></div>
     <h2 class="t">비고</h2><textarea id="snote"></textarea>
   </section>
@@ -186,6 +197,15 @@ h2.t{font-size:16px;margin:18px 0 6px}
 </div>
 <script>
 (function(){
+var VEHICLES=[
+  {id:"ev",name:"레이 EV",plate:"47 어 3127",fuel:"charge"},
+  {id:"1",name:"레이",plate:"03 도 8054",fuel:"fuel"},
+  {id:"2",name:"스타렉스",plate:"73 너 9800",fuel:"fuel"},
+  {id:"3",name:"셀토스",plate:"220 고 2454",fuel:"fuel"}
+];
+var car="ev";
+function V(){return VEHICLES.filter(function(v){return v.id===car})[0]||VEHICLES[0]}
+function FL(){return V().fuel==="charge"?{n:"충전",q:"충전량",v:"충전업체"}:{n:"주유",q:"주유량",v:"주유업체"}}
 var CODE_KEY="vehicle-log-code", DAYS=["일","월","화","수","목","금","토"];
 var data=[], $=function(i){return document.getElementById(i)};
 var pendingDel=null, editId=null;
@@ -194,7 +214,7 @@ var codeMem="";
 function getCode(){try{return localStorage.getItem(CODE_KEY)||codeMem}catch(e){return codeMem}}
 function showLogin(msg){$("login").style.display="flex";$("lgMsg").textContent=msg||"";setTimeout(function(){$("code").focus()},50)}
 function api(method,path,body){
-  return fetch(path,{method:method,headers:{"Content-Type":"application/json","x-access-code":getCode()},body:body?JSON.stringify(body):undefined}).then(function(r){
+  return fetch(path,{method:method,headers:{"Content-Type":"application/json","x-access-code":getCode(),"x-car":car},body:body?JSON.stringify(body):undefined}).then(function(r){
     if(r.status===401){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeMem="";showLogin("접속 코드가 맞지 않습니다.");throw{code:401}}
     if(r.status===429){showLogin("시도 횟수가 많습니다. 10분 뒤에 다시 시도해 주세요.");throw{code:429}}
     if(r.status===503){showLogin("서버 설정이 끝나지 않았습니다. 관리자에게 문의해 주세요.");throw{code:503}}
@@ -202,10 +222,11 @@ function api(method,path,body){
     return r.json();
   });
 }
-function refresh(){return api("GET","/api/records").then(function(r){data=r.records||[];render()})}
+function refresh(){var c=car;return api("GET","/api/records").then(function(r){if(c!==car)return;data=r.records||[];render()})}
 function loadMonth(){
-  var m=$("mon").value;if(!m)return Promise.resolve();
+  var m=$("mon").value,c=car;if(!m)return Promise.resolve();
   return api("GET","/api/status?month="+m).then(function(r){
+    if(c!==car)return;
     st[m]=r.status||newSt();phc[m]=r.photos||{};
     if($("mon").value===m)renderStatus();
   }).catch(function(){});
@@ -283,7 +304,7 @@ function shiftMonth(d){
 }
 $("date").addEventListener("input",updWd);
 $("total").addEventListener("input",autoDist);
-$("mon").addEventListener("input",function(){render();loadMonth()});
+$("mon").addEventListener("input",function(){hideAfter();render();loadMonth()});
 $("mprev").addEventListener("click",function(){shiftMonth(-1)});
 $("mnext").addEventListener("click",function(){shiftMonth(1)});
 $("clr").addEventListener("click",function(){clearForm();$("msg").textContent=""});
@@ -382,7 +403,7 @@ function drawPage(c,list,start,yr,mo){
   var ty=190,ha=44,hb=50,rh=70,ty2=ty+ha,ty3=ty2+hb;
   c.fillStyle="#b9b4dc";c.fillRect(X0,ty,TW,ha);c.fillStyle="#e3e1f2";c.fillRect(X0,ty2,TW,hb);
   c.fillStyle="#000";
-  [[0,3,"차종명"],[3,5,"레이 EV"],[5,7,"차량번호"],[7,10,"47 어 3127"]].forEach(function(s){
+  [[0,3,"차종명"],[3,5,V().name],[5,7,"차량번호"],[7,10,V().plate]].forEach(function(s){
     c.strokeRect(cx[s[0]],ty,cx[s[1]]-cx[s[0]],ha);cellText(c,s[2],cx[s[0]],ty,cx[s[1]]-cx[s[0]],ha,"center",1)});
   ["연번","일자(요일)","운행시간","운행거리","총거리","행선지","운전자","운 행 내 용","인원","비고"].forEach(function(t,k){
     c.strokeRect(cx[k],ty2,cw[k],hb);cellText(c,t,cx[k],ty2,cw[k],hb,"center",1)});
@@ -439,9 +460,10 @@ function makePdf(){
   drawStatus(c,mv);
   jp.push(dataToBytes(cv.toDataURL("image/jpeg",0.92)));
   var blob=buildPdf(jp),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="차량운행일지_"+mv+".pdf";document.body.appendChild(a);a.click();
+  a.href=url;a.download="차량운행일지_"+V().plate.replace(/ /g,"")+"_"+mv+".pdf";document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(url);a.remove()},4000);
   $("msg").textContent="PDF를 만들었습니다. 다운로드 폴더(또는 파일 앱)를 확인해 주세요.";
+  showAfter(mv);
 }
 $("pdf").addEventListener("click",makePdf);
 var st={},phc={},imgCache={};
@@ -455,9 +477,9 @@ function agg(m){var a={mp:0,mk:0,tp:0,tk:0};data.forEach(function(e){var em=e.da
 function shrink(file,cb){
   var fr=new FileReader();
   fr.onload=function(){var im=new Image();im.onload=function(){
-    var s=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+    var s=Math.min(1,560/Math.max(im.width,im.height)),cv=document.createElement("canvas");
     cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
-    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",0.75))};
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",0.7))};
     im.src=fr.result};
   fr.readAsDataURL(file);
 }
@@ -468,7 +490,7 @@ function buildRows(el,g,labels,fs){
 }
 function buildStatusUi(){
   $("photos").innerHTML=PH.map(function(p){return'<div class="ph"><label>'+p[1]+'</label><div class="th" id="th_'+p[0]+'"></div><input type="file" accept="image/*" id="f_'+p[0]+'"><button class="x" data-clr="'+p[0]+'">사진 지우기</button></div>'}).join("");
-  buildRows($("chRows"),"charge",["일자","금액","충전량","충전업체"],["d","a","q","v"]);
+  buildRows($("chRows"),"charge",["일자","금액",FL().q,FL().v],["d","a","q","v"]);
   buildRows($("mtRows"),"maint",["일자","금액","내역","업체"],["d","a","c","v"]);
 }
 function renderSum(){
@@ -494,6 +516,24 @@ function renderFields(){
   $("stMon").textContent=m||"";
 }
 function renderStatus(){renderSum();renderPhotos();renderFields()}
+var pend=null;
+function hideAfter(){pend=null;$("pdfAfter").style.display="none"}
+function showAfter(mv){
+  var has=PH.some(function(p){return phc[mv]&&phc[mv][p[0]]});
+  if(!has){hideAfter();return}
+  pend={m:mv,c:car};
+  $("pdfAfterTxt").innerHTML="<b>PDF를 확인하셨나요?</b><br>"+mv.slice(0,4)+"년 "+(+mv.slice(5,7))+"월까지 올린 사진을 모두 지울까요? (지우면 다시 올려야 합니다)";
+  $("pdfAfter").style.display="";
+}
+$("phKeep").addEventListener("click",hideAfter);
+$("phDel").addEventListener("click",function(){
+  if(!pend||pend.c!==car)return hideAfter();
+  var m=pend.m;
+  api("DELETE","/api/photo?month="+m+"&upto=1").then(function(){
+    hideAfter();return loadMonth();
+  }).then(function(){$("msg").textContent="사진을 지웠습니다. 서버 용량이 정리됐어요."})
+    .catch(function(){$("msg").textContent="사진을 지우지 못했습니다. 다시 시도해 주세요."});
+});
 function md(d){return d?d.slice(5,7)+"/"+d.slice(8,10):""}
 function boxText(c,t,x,y,w,h){
   t=String(t||"");if(!t)return;
@@ -525,7 +565,7 @@ function drawStatus(c,mv){
   c.textAlign="center";c.textBaseline="middle";c.font=FONT(60);c.fillText(mo+"월 차량 현황",345,110);
   drawApproval(c);
   var ty=185,cx=[50,299,620,871,1190],RH=64;
-  [["차종명","레이 EV","차량번호","47 어 3127"],["월간 탑승인원",a.mp+" 명","누적 탑승인원",a.tp+" 명"],["월간 운행거리",a.mk+" Km","누적 운행거리",a.tk+" Km"]].forEach(function(r,k){
+  [["차종명",V().name,"차량번호",V().plate],["월간 탑승인원",a.mp+" 명","누적 탑승인원",a.tp+" 명"],["월간 운행거리",a.mk+" Km","누적 운행거리",a.tk+" Km"]].forEach(function(r,k){
     var y=ty+k*RH;c.fillStyle=LAV;c.fillRect(X0,y,TW,RH);c.fillStyle="#000";
     for(i=0;i<4;i++){c.strokeRect(cx[i],y,cx[i+1]-cx[i],RH);cellText(c,r[i],cx[i],y,cx[i+1]-cx[i],RH,"center",i%2===0)}
   });
@@ -554,8 +594,8 @@ function drawStatus(c,mv){
   hdr(y1,"정면","차량 외관 특이사항");
   photo("front",y1+HH,300);c.strokeRect(RX,y1+HH,RW,300);boxText(c,s.issue,RX,y1+HH,RW,300);
   var y2=y1+HH+300;
-  hdr(y2,"후면","차량 충전 내역");photo("back",y2+HH,266);
-  table(y2+HH,["일자","금액","충전량","충전업체"],["d","a","q","v"],s.charge);
+  hdr(y2,"후면","차량 "+FL().n+" 내역");photo("back",y2+HH,266);
+  table(y2+HH,["일자","금액",FL().q,FL().v],["d","a","q","v"],s.charge);
   var y3=y2+HH+266;
   hdr(y3,"좌측 (운전석측)","차량 관리 사항");photo("left",y3+HH,266);
   table(y3+HH,["일자","금액","내 역","업체"],["d","a","c","v"],s.maint);
@@ -618,7 +658,34 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&get
 $("total").addEventListener("focus",function(){if(getCode())refresh().catch(function(){})});
 $("date").value=today();$("mon").value=today().slice(0,7);
 try{$("driver").value=localStorage.getItem("vehicle-log-driver")||""}catch(e){}
-show("write");updWd();render();ready();
+function applyCar(id){
+  car=id;
+  try{localStorage.setItem("vehicle-log-car",id)}catch(e){}
+  try{var u=new URL(location.href);u.searchParams.set("car",id);history.replaceState(null,"",u.toString())}catch(e){}
+  $("veh").value=id;
+  $("vehSub").textContent=V().name+" · "+V().plate;
+  document.title="차량운행일지 · "+V().name;
+  $("hCh").textContent="차량 "+FL().n+" 내역";
+  data=[];st={};phc={};pendingDel=null;hideAfter();
+  buildStatusUi();
+  if(editId!==null)endEdit();
+  clearForm();render();
+}
+function initCar(){
+  $("veh").innerHTML=VEHICLES.map(function(v){return'<option value="'+v.id+'">'+v.name+" · "+v.plate+'</option>'}).join("");
+  var id="ev";
+  try{
+    var q=new URLSearchParams(location.search).get("car"),sv=localStorage.getItem("vehicle-log-car");
+    var ok=function(x){return VEHICLES.some(function(v){return v.id===x})};
+    id=ok(q)?q:(ok(sv)?sv:"ev");
+  }catch(e){}
+  applyCar(id);
+}
+$("veh").addEventListener("change",function(){
+  applyCar($("veh").value);
+  if(getCode())refresh().then(loadMonth).catch(function(){});
+});
+show("write");updWd();initCar();ready();
 start();
 })();
 </script>

@@ -1,5 +1,4 @@
-const { redis, guard, s, MONTH } = require("./_lib");
-const PHOTOS = "vl:photos";
+const { redis, guard, s, MONTH, carOf, kk } = require("./_lib");
 const KEYS = ["front", "back", "left", "right"];
 
 const clean = (arr, fs) =>
@@ -13,27 +12,23 @@ const clean = (arr, fs) =>
 module.exports = async (req, res) => {
   try {
     if (!(await guard(req, res))) return;
+    const car = carOf(req);
+    if (!car) return res.status(400).json({ error: "bad car" });
+    const PHOTOS = kk(car, "vl:photos");
 
     if (req.method === "GET") {
       const month = String(req.query.month || "");
       if (!MONTH.test(month)) return res.status(400).json({ error: "bad request" });
-      const status = (await redis.get("vl:status:" + month)) || null;
+      const status = (await redis.get(kk(car, "vl:status:" + month))) || null;
 
-      // 해당 월에 사진이 없으면 가장 최근 이전 달 사진을 대신 보여 줍니다.
-      const fields = (await redis.hkeys(PHOTOS)) || [];
-      const pick = {};
-      KEYS.forEach((k) => {
-        const c = fields.filter((f) => f.endsWith(":" + k) && f.slice(0, 7) <= month).sort();
-        if (c.length) pick[k] = c[c.length - 1];
-      });
-      const wanted = Object.values(pick);
+      // 해당 월에 올린 사진만 돌려줍니다. (PDF 출력 후 지우는 방식이라 이전 달 사진은 쓰지 않습니다)
+      const wanted = KEYS.map((k) => month + ":" + k);
+      const vals = (await redis.hmget(PHOTOS, ...wanted)) || {};
       const photos = {};
-      if (wanted.length) {
-        const vals = (await redis.hmget(PHOTOS, ...wanted)) || {};
-        KEYS.forEach((k) => {
-          if (pick[k] && vals[pick[k]]) photos[k] = { src: vals[pick[k]], from: pick[k].slice(0, 7) };
-        });
-      }
+      KEYS.forEach((k) => {
+        const v = vals[month + ":" + k];
+        if (v) photos[k] = { src: v, from: month };
+      });
       return res.status(200).json({ status, photos });
     }
 
@@ -47,7 +42,7 @@ module.exports = async (req, res) => {
         charge: clean(st.charge, ["d", "a", "q", "v"]),
         maint: clean(st.maint, ["d", "a", "c", "v"]),
       };
-      await redis.set("vl:status:" + b.month, out);
+      await redis.set(kk(car, "vl:status:" + b.month), out);
       return res.status(200).json({ ok: true });
     }
 

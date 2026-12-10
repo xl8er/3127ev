@@ -1,9 +1,11 @@
-const { redis, guard, s, num } = require("./_lib");
-const KEY = "vl:records";
+const { redis, guard, s, num, carOf, kk } = require("./_lib");
 
 module.exports = async (req, res) => {
   try {
     if (!(await guard(req, res))) return;
+    const car = carOf(req);
+    if (!car) return res.status(400).json({ error: "bad car" });
+    const KEY = kk(car, "vl:records");
 
     if (req.method === "GET") {
       const all = (await redis.hgetall(KEY)) || {};

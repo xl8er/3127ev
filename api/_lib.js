@@ -51,7 +51,7 @@ const redis = {
     keys.forEach((f) => (o[f] = de(x[f])));
     return o;
   },
-  async hdel(k, f) { return (await conn()).hDel(k, f); },
+  async hdel(k, ...f) { return (await conn()).hDel(k, f.length === 1 ? f[0] : f); },
   async hkeys(k) { return (await conn()).hKeys(k); },
   async hmget(k, ...fs) {
     const vals = await (await conn()).hmGet(k, fs);
@@ -103,4 +103,12 @@ const num = (v) => {
 };
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-module.exports = { redis, guard, s, num, MONTH };
+const CARS = ["ev", "1", "2", "3"];
+// 차량 구분: ev(기존 레이 EV)는 예전 키를 그대로 쓰고, 나머지는 키 뒤에 #번호를 붙입니다.
+const carOf = (req) => {
+  const c = String(req.headers["x-car"] || "ev");
+  return CARS.includes(c) ? c : null;
+};
+const kk = (car, key) => (car === "ev" ? key : key + "#" + car);
+
+module.exports = { carOf, kk, redis, guard, s, num, MONTH };
